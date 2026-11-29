@@ -54,16 +54,6 @@ private fun WhatsAppStyleApp() {
     var query by remember { mutableStateOf("") }
     var notice by remember { mutableStateOf<String?>(null) }
 
-    val chats = listOf(
-        ChatItem("Nadia", "Oke, nanti aku kabari ya", "09.41", "N", 2, Color(0xFFE7B8AC)),
-        ChatItem("Keluarga ❤️", "Ibu: Jangan lupa makan", "09.18", "K", 1, Color(0xFFB6C9E7)),
-        ChatItem("Rizky", "Foto", "Kemarin", "R", 0, Color(0xFFCABCE8)),
-        ChatItem("Tim kerja", "Kamu: Siap, terima kasih", "Kemarin", "T", 0, Color(0xFFB8D9C5)),
-        ChatItem("Dina Putri", "Makasih banyak 🙏", "Senin", "D", 0, Color(0xFFE7D0A9)),
-        ChatItem("Futsal Minggu", "Andi: Gas jam 8?", "Minggu", "F", 0, Color(0xFFB8D8DF)),
-        ChatItem("Arman", "Panggilan suara", "Sabtu", "A", 0, Color(0xFFD8C2B7))
-    )
-
     Scaffold(
         containerColor = Canvas,
         bottomBar = {
@@ -108,44 +98,29 @@ private fun WhatsAppStyleApp() {
                 }
             } else when (tab) {
                 "Chats" -> {
-                    Header(title = "Chats", leading = "Edit", trailingIcon = Icons.Default.Edit, onLeading = { notice = "Edit daftar chat" }, onTrailing = { notice = "Buat pesan baru" })
+                    Header(title = "Chats", leading = "Edit", trailingIcon = Icons.Default.Edit, onLeading = { notice = "Belum ada chat untuk diedit." }, onTrailing = { notice = "Chat baru akan tersedia setelah akun terhubung melalui cara resmi." })
                     SearchField(search, { search = it })
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("All", "Unread", "Favorites", "Groups").forEach { item ->
-                            val selected = (item == "All" && search.isEmpty()) || search == item
-                            FilterChip(selected = selected, onClick = { search = if (selected) "" else item }, label = { Text(item, fontSize = 13.sp) })
+                    Column(
+                        Modifier.fillMaxSize().weight(1f).padding(horizontal = 28.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Box(Modifier.size(86.dp).clip(CircleShape).background(Color(0xFFE3F4EA)), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Default.ChatBubbleOutline, null, tint = Accent, modifier = Modifier.size(42.dp))
+                        }
+                        Spacer(Modifier.height(18.dp))
+                        Text("Belum ada chat", color = Ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            "Daftar chat masih kosong. Chat hanya akan ditampilkan jika akun benar-benar terhubung dan data chat tersedia.",
+                            color = Secondary, fontSize = 13.sp, lineHeight = 19.sp,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
+                        Spacer(Modifier.height(18.dp))
+                        OutlinedButton(onClick = { page = "Linked Devices" }, shape = RoundedCornerShape(12.dp)) {
+                            Icon(Icons.Default.Devices, null); Spacer(Modifier.width(8.dp)); Text("Linked Devices")
                         }
                     }
-                    LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 10.dp)) {
-                        items(chats.filter { chat ->
-                            search.isBlank() || search in listOf("Unread", "Favorites", "Groups") && (search != "Unread" || chat.unread > 0) ||
-                                chat.name.contains(search, true) || chat.message.contains(search, true)
-                        }) { chat ->
-                            Row(
-                                Modifier.fillMaxWidth().clickable { query = chat.name; page = "Chat Preview" }
-                                    .padding(start = 16.dp, end = 18.dp, top = 9.dp, bottom = 9.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Avatar(chat.initial, chat.tint, 54)
-                                Spacer(Modifier.width(12.dp))
-                                Column(Modifier.weight(1f)) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(chat.name, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Ink, modifier = Modifier.weight(1f), maxLines = 1)
-                                        Text(chat.time, fontSize = 11.sp, color = Secondary)
-                                    }
-                                    Spacer(Modifier.height(4.dp))
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(chat.message, fontSize = 13.sp, color = Secondary, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        if (chat.unread > 0) Box(Modifier.size(19.dp).clip(CircleShape).background(Accent), contentAlignment = Alignment.Center) {
-                                            Text(chat.unread.toString(), color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                                        }
-                                    }
-                                }
-                            }
-                            HorizontalDivider(color = Line, thickness = 0.6.dp, modifier = Modifier.padding(start = 82.dp))
-                        }
-                    }
-                    Text("Pratinjau antarmuka • pesan di layar adalah contoh", color = Secondary, fontSize = 10.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 5.dp))
                 }
                 "Updates" -> UpdatesPage()
                 "Calls" -> CallsPage(onNotice = { notice = it })
