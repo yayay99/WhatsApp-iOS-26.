@@ -42,7 +42,7 @@ class MainActivity : ComponentActivity() {
                 WhatsAppHome {
                     val launch = packageManager.getLaunchIntentForPackage("com.whatsapp")
                     if (launch != null) startActivity(launch)
-                    else startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.whatsapp.com/android")))
+                    else android.widget.Toast.makeText(this, "WhatsApp resmi belum terpasang.", android.widget.Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -54,6 +54,7 @@ private fun WhatsAppHome(openWhatsApp: () -> Unit) {
     var tab by remember { mutableStateOf("Chats") }
     var search by remember { mutableStateOf("") }
     var showInfo by remember { mutableStateOf(false) }
+    var linkDevices by remember { mutableStateOf(false) }
     val chats = listOf(
         DemoChat("Nadia", "Oke, nanti aku kabari ya", "09.41", "N", 2, Color(0xFFE9B5A9)),
         DemoChat("Keluarga ❤️", "Ibu: Jangan lupa makan", "09.18", "K", 1, Color(0xFFB5C7E8)),
@@ -131,7 +132,7 @@ private fun WhatsAppHome(openWhatsApp: () -> Unit) {
                 "Updates" -> UpdatesScreen()
                 "Calls" -> CallsScreen(openWhatsApp)
                 "Communities" -> SimpleScreen("Communities", "Tetap terhubung dengan komunitas dan grup.", Icons.Default.Groups, openWhatsApp)
-                else -> SettingsScreen(openWhatsApp, { showInfo = true })
+                else -> if (linkDevices) LinkDevicesScreen(onBack = { linkDevices = false }) else SettingsScreen(openWhatsApp, { showInfo = true }, { linkDevices = true })
             }
         }
     }
@@ -168,7 +169,7 @@ private fun CallsScreen(openWhatsApp: () -> Unit) {
 }
 
 @Composable
-private fun SettingsScreen(openWhatsApp: () -> Unit, showInfo: () -> Unit) {
+private fun SettingsScreen(openWhatsApp: () -> Unit, showInfo: () -> Unit, onLinkDevices: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         Text("Settings", color = Ink, fontSize = 26.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(20.dp))
         Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp).clip(RoundedCornerShape(18.dp)).background(Color.White).clickable { openWhatsApp() }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -177,9 +178,9 @@ private fun SettingsScreen(openWhatsApp: () -> Unit, showInfo: () -> Unit) {
             Column(Modifier.weight(1f)) { Text("Your profile", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold); Text("Manage profile in WhatsApp", color = Muted, fontSize = 12.sp) }
             Icon(Icons.Default.ChevronRight, null, tint = Muted)
         }
-        listOf(Triple(Icons.Default.Key, "Account", "Privacy, security, change number"), Triple(Icons.Default.Lock, "Privacy", "Blocked contacts, disappearing messages"), Triple(Icons.Default.ChatBubbleOutline, "Chats", "Theme, wallpaper, chat history"), Triple(Icons.Default.Notifications, "Notifications", "Message, group and call tones"), Triple(Icons.Default.Storage, "Storage and data", "Network usage, auto-download"), Triple(Icons.Default.HelpOutline, "Help", "Help center, contact us"))
+        listOf(Triple(Icons.Default.Devices, "Linked Devices", "Link a device with QR code or code"), Triple(Icons.Default.Key, "Account", "Privacy, security, change number"), Triple(Icons.Default.Lock, "Privacy", "Blocked contacts, disappearing messages"), Triple(Icons.Default.ChatBubbleOutline, "Chats", "Theme, wallpaper, chat history"), Triple(Icons.Default.Notifications, "Notifications", "Message, group and call tones"), Triple(Icons.Default.Storage, "Storage and data", "Network usage, auto-download"), Triple(Icons.Default.HelpOutline, "Help", "Help center, contact us"))
             .forEach { (icon, title, subtitle) ->
-                Row(Modifier.fillMaxWidth().clickable { if (title == "Help") showInfo() else openWhatsApp() }.padding(horizontal = 22.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().clickable { when (title) { "Help" -> showInfo(); "Linked Devices" -> onLinkDevices(); else -> openWhatsApp() } }.padding(horizontal = 22.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(icon, null, tint = Green, modifier = Modifier.size(23.dp))
                     Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f)) { Text(title, color = Ink, fontSize = 15.sp); Text(subtitle, color = Muted, fontSize = 11.sp) }
@@ -201,4 +202,60 @@ private fun SimpleScreen(title: String, subtitle: String, icon: androidx.compose
         Spacer(Modifier.height(18.dp))
         Button(onClick = openWhatsApp) { Text("Open WhatsApp") }
     }
+}
+
+
+@Composable
+private fun LinkDevicesScreen(onBack: () -> Unit) {
+    var code by remember { mutableStateOf("") }
+    var showNotice by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize().background(Page).padding(horizontal = 20.dp, vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, null); Spacer(Modifier.width(4.dp)); Text("Settings") }
+            Spacer(Modifier.weight(1f))
+            Text("Linked Devices", color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.width(64.dp))
+        }
+        Spacer(Modifier.height(22.dp))
+        Text("Link a device", color = Ink, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(8.dp))
+        Text("Link another device to your WhatsApp account.", color = Muted, fontSize = 14.sp)
+        Spacer(Modifier.height(24.dp))
+        Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(Modifier.size(190.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xFFF0F2F4)), contentAlignment = Alignment.Center) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(Icons.Default.QrCodeScanner, null, tint = Green, modifier = Modifier.size(62.dp))
+                        Spacer(Modifier.height(8.dp))
+                        Text("QR code scanner", color = Ink, fontWeight = FontWeight.SemiBold)
+                        Text("Scan a code from the official flow", color = Muted, fontSize = 11.sp)
+                    }
+                }
+                Spacer(Modifier.height(14.dp))
+                OutlinedButton(onClick = { showNotice = true }, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Default.QrCodeScanner, null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Scan QR code")
+                }
+            }
+        }
+        Spacer(Modifier.height(18.dp))
+        Text("OR", color = Muted, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+        Spacer(Modifier.height(14.dp))
+        Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(18.dp)) {
+                Text("Link with phone number", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(6.dp))
+                Text("Enter the linking code shown by WhatsApp on the device you want to link.", color = Muted, fontSize = 13.sp)
+                Spacer(Modifier.height(12.dp))
+                OutlinedTextField(value = code, onValueChange = { code = it.filter { ch -> ch.isLetterOrDigit() || ch == '-' }.take(12) }, modifier = Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("Enter linking code") }, label = { Text("Linking code") })
+                Spacer(Modifier.height(12.dp))
+                Button(onClick = { showNotice = true }, enabled = code.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("Continue") }
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+        Text("This screen is a design preview. Actual QR scanning and account linking must be completed through WhatsApp's official linked-device feature.", color = Muted, fontSize = 11.sp)
+    }
+    if (showNotice) AlertDialog(onDismissRequest = { showNotice = false }, title = { Text("Official device linking") }, text = { Text("This app currently provides the linking screen design only. It cannot verify a QR code or linking code or connect your WhatsApp account. Complete linking in the official WhatsApp app to keep your account safe.") }, confirmButton = { TextButton(onClick = { showNotice = false }) { Text("OK") } })
 }
