@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -11,6 +12,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -210,46 +212,106 @@ private fun UpdatesPage() {
 
 @Composable
 private fun CallsPage(onNotice: (String) -> Unit) {
-    Column(Modifier.fillMaxSize()) {
-        Text("Calls", color = Ink, fontSize = 27.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(20.dp))
-        Row(Modifier.fillMaxWidth().clickable { onNotice("Fitur panggilan sungguhan harus digunakan melalui WhatsApp resmi.") }.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(52.dp).clip(CircleShape).background(Color(0xFFE3F4EA)), contentAlignment = Alignment.Center) { Icon(Icons.Default.Link, null, tint = Accent) }
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f)) { Text("Start a new call", color = Ink, fontWeight = FontWeight.SemiBold); Text("Voice or video call", color = Secondary, fontSize = 13.sp) }
-            Icon(Icons.Default.Call, null, tint = Accent)
+    Column(Modifier.fillMaxSize().background(Canvas).verticalScroll(rememberScrollState())) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Calls", color = Ink, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.weight(1f))
+            Icon(Icons.Default.AddIcCall, null, tint = Accent, modifier = Modifier.size(24.dp).clickable {
+                onNotice("Panggilan WhatsApp sungguhan hanya tersedia melalui aplikasi WhatsApp resmi.")
+            })
         }
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(18.dp)).background(Color.White).padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(48.dp).clip(CircleShape).background(Color(0xFFE3F4EA)), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.Link, null, tint = Accent, modifier = Modifier.size(24.dp))
+                }
+                Spacer(Modifier.width(13.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Create call link", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Share a link for your WhatsApp call", color = Secondary, fontSize = 12.sp)
+                }
+                Icon(Icons.Default.ChevronRight, null, tint = Secondary)
+            }
+            HorizontalDivider(color = Line, modifier = Modifier.padding(vertical = 14.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(48.dp).clip(CircleShape).background(Color(0xFFE3F4EA)), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.Call, null, tint = Accent, modifier = Modifier.size(23.dp))
+                }
+                Spacer(Modifier.width(13.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Start a new call", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Voice or video call", color = Secondary, fontSize = 12.sp)
+                }
+                Icon(Icons.Default.ChevronRight, null, tint = Secondary)
+            }
+        }
+        Text("Recent", color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 20.dp, top = 25.dp, bottom = 12.dp))
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(18.dp)).background(Color.White).padding(horizontal = 20.dp, vertical = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(Icons.Default.Call, null, tint = Secondary, modifier = Modifier.size(34.dp))
+            Spacer(Modifier.height(10.dp))
+            Text("No recent calls", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text("Your call history will appear here.", color = Secondary, fontSize = 12.sp, modifier = Modifier.padding(top = 5.dp))
+        }
+        Spacer(Modifier.height(20.dp))
+        Text("This is a visual preview. Calls and call history are handled by the official WhatsApp app.", color = Secondary, fontSize = 11.sp, lineHeight = 16.sp, modifier = Modifier.padding(horizontal = 20.dp))
     }
 }
 
 @Composable
 private fun SettingsPage(onOpen: (String) -> Unit, onNotice: (String) -> Unit) {
-    Column(Modifier.fillMaxSize()) {
-        Text("Settings", color = Ink, fontSize = 27.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp))
+    Column(Modifier.fillMaxSize().background(Canvas).verticalScroll(rememberScrollState())) {
+        Text("Settings", color = Ink, fontSize = 34.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp))
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 7.dp).clip(RoundedCornerShape(18.dp)).background(Color.White).clickable { onNotice("Profil contoh. Untuk mengubah profil akun, gunakan WhatsApp resmi.") }.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
             Avatar("U", Color(0xFFD3E5D8), 54)
             Spacer(Modifier.width(13.dp))
-            Column(Modifier.weight(1f)) { Text("Your profile", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold); Text("Hey there! I am using WhatsApp.", color = Secondary, fontSize = 12.sp) }
+            Column(Modifier.weight(1f)) {
+                Text("Your profile", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                Text("Hey there! I am using WhatsApp.", color = Secondary, fontSize = 12.sp)
+            }
             Icon(Icons.Default.QrCode, null, tint = Secondary)
         }
-        Spacer(Modifier.height(10.dp))
-        val rows = listOf(
-            Triple(Icons.Default.Devices, "Linked Devices", "Link a device"),
-            Triple(Icons.Default.Key, "Account", "Security notifications, change number"),
-            Triple(Icons.Default.Lock, "Privacy", "Block contacts, disappearing messages"),
-            Triple(Icons.Default.ChatBubbleOutline, "Chat Settings", "Theme, wallpaper, chat history"),
-            Triple(Icons.Default.Notifications, "Notifications", "Message, group and call tones"),
-            Triple(Icons.Default.Storage, "Storage and Data", "Network usage, auto-download"),
-            Triple(Icons.Default.HelpOutline, "Help", "Help center, contact us")
+        Spacer(Modifier.height(18.dp))
+        val groups = listOf(
+            listOf(
+                Triple(Icons.Default.Star, "Starred", "Your favorite messages"),
+                Triple(Icons.Default.Devices, "Linked Devices", "Link a device")
+            ),
+            listOf(
+                Triple(Icons.Default.Key, "Account", "Security notifications, change number"),
+                Triple(Icons.Default.Lock, "Privacy", "Block contacts, disappearing messages"),
+                Triple(Icons.Default.Face, "Avatar", "Create your avatar")
+            ),
+            listOf(
+                Triple(Icons.Default.ChatBubbleOutline, "Chat Settings", "Theme, wallpaper, chat history"),
+                Triple(Icons.Default.Notifications, "Notifications", "Message, group and call tones"),
+                Triple(Icons.Default.Storage, "Storage and Data", "Network usage, auto-download")
+            ),
+            listOf(
+                Triple(Icons.Default.HelpOutline, "Help", "Help center, contact us")
+            )
         )
-        rows.forEach { (icon, title, subtitle) ->
-            Row(Modifier.fillMaxWidth().clickable { onOpen(title) }.padding(horizontal = 22.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(icon, null, tint = Accent, modifier = Modifier.size(23.dp))
-                Spacer(Modifier.width(16.dp))
-                Column(Modifier.weight(1f)) { Text(title, color = Ink, fontSize = 15.sp); Text(subtitle, color = Secondary, fontSize = 11.sp) }
-                Icon(Icons.Default.ChevronRight, null, tint = Secondary, modifier = Modifier.size(19.dp))
+        groups.forEach { group ->
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(17.dp)).background(Color.White)) {
+                group.forEachIndexed { index, item ->
+                    val (icon, title, subtitle) = item
+                    Row(Modifier.fillMaxWidth().clickable {
+                        if (title == "Starred" || title == "Avatar") onNotice("$title adalah pratinjau. Kelola fitur ini di WhatsApp resmi.")
+                        else onOpen(title)
+                    }.padding(horizontal = 15.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(icon, null, tint = Accent, modifier = Modifier.size(22.dp))
+                        Spacer(Modifier.width(15.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(title, color = Ink, fontSize = 15.sp)
+                            Text(subtitle, color = Secondary, fontSize = 11.sp)
+                        }
+                        Icon(Icons.Default.ChevronRight, null, tint = Secondary, modifier = Modifier.size(19.dp))
+                    }
+                    if (index != group.lastIndex) HorizontalDivider(color = Line, modifier = Modifier.padding(start = 52.dp))
+                }
             }
-            HorizontalDivider(color = Line, modifier = Modifier.padding(start = 60.dp))
+            Spacer(Modifier.height(12.dp))
         }
+        Text("WhatsApp iOS 26 style • Independent interface preview", color = Secondary, fontSize = 11.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 4.dp, bottom = 18.dp))
     }
 }
 
