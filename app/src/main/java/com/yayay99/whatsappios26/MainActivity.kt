@@ -149,7 +149,7 @@ private fun WhatsAppStyleApp() {
                 }
                 "Updates" -> UpdatesPage()
                 "Calls" -> CallsPage(onNotice = { notice = it })
-                "Communities" -> PlaceholderPage("Communities", "Tetap terhubung dengan komunitas dan grup.", Icons.Default.Groups, onNotice = { notice = it })
+                "Communities" -> PlaceholderPage("Communities", "Tetap terhubung dengan komunitas dan grup.", Icons.Default.Groups, onNotice = { notice = "Halaman Communities adalah pratinjau antarmuka." })
                 "Settings" -> SettingsPage(
                     onOpen = { page = it },
                     onNotice = { notice = it }
