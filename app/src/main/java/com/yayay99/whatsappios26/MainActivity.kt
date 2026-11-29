@@ -88,7 +88,7 @@ private fun WhatsAppHome(openWhatsApp: () -> Unit) {
                         Spacer(Modifier.weight(1f))
                         Text("Chats", color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.weight(1f))
-                        Icon(Icons.Default.EditSquare, null, tint = Green, modifier = Modifier.size(22.dp).clickable { showInfo = true })
+                        Icon(Icons.Default.Edit, null, tint = Green, modifier = Modifier.size(22.dp).clickable { showInfo = true })
                     }
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFFE9E9ED)).padding(horizontal = 10.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.Search, null, tint = Muted, modifier = Modifier.size(19.dp))
