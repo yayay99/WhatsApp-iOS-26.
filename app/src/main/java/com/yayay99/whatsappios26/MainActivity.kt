@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -233,7 +234,7 @@ private fun SettingsPage(onOpen: (String) -> Unit, onNotice: (String) -> Unit) {
 
 @Composable
 private fun LinkedDevicesPage(onBack: () -> Unit, onNotice: (String) -> Unit) {
-    var code by remember { mutableStateOf("") }
+    val context = LocalContext.current
     Column(Modifier.fillMaxSize().background(Canvas).padding(horizontal = 18.dp, vertical = 10.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onBack, contentPadding = PaddingValues(0.dp)) { Icon(Icons.Default.ChevronLeft, null); Text("Settings") }
@@ -241,39 +242,48 @@ private fun LinkedDevicesPage(onBack: () -> Unit, onNotice: (String) -> Unit) {
             Text("Linked Devices", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.width(58.dp))
         }
-        Spacer(Modifier.height(22.dp))
-        Text("Link a device", color = Ink, fontSize = 27.sp, fontWeight = FontWeight.Bold)
-        Text("Connect another device to your account", color = Secondary, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp, bottom = 20.dp))
+        Spacer(Modifier.height(24.dp))
+        Text("Tautkan perangkat", color = Ink, fontSize = 27.sp, fontWeight = FontWeight.Bold)
+        Text("Gunakan proses penautan resmi dari WhatsApp agar akun dan pesan tetap aman.", color = Secondary, fontSize = 14.sp, modifier = Modifier.padding(top = 7.dp, bottom = 20.dp))
         Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-            Column(Modifier.fillMaxWidth().padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.size(190.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xFFF1F2F6)), contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Default.QrCodeScanner, null, tint = Accent, modifier = Modifier.size(62.dp))
-                        Spacer(Modifier.height(9.dp))
-                        Text("Scan QR code", color = Ink, fontWeight = FontWeight.SemiBold)
-                        Text("Camera scanner preview", color = Secondary, fontSize = 11.sp)
-                    }
+            Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(Modifier.size(116.dp).clip(RoundedCornerShape(26.dp)).background(Color(0xFFE3F4EA)), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.Devices, null, tint = Accent, modifier = Modifier.size(58.dp))
                 }
-                Spacer(Modifier.height(14.dp))
-                Button(onClick = { onNotice("Pemindai kamera belum diaktifkan. Halaman ini adalah rancangan antarmuka; tautkan perangkat melalui fitur resmi WhatsApp.") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
-                    Icon(Icons.Default.QrCodeScanner, null); Spacer(Modifier.width(8.dp)); Text("Scan QR code")
+                Spacer(Modifier.height(16.dp))
+                Text("Buka WhatsApp resmi", color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                Text("Di WhatsApp, buka Setelan > Perangkat tertaut > Tautkan perangkat. Ikuti instruksi di aplikasi resmi untuk memindai QR atau memakai kode.", color = Secondary, fontSize = 13.sp, lineHeight = 19.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 8.dp, bottom = 18.dp))
+                Button(
+                    onClick = {
+                        val launchIntent = context.packageManager.getLaunchIntentForPackage("com.whatsapp")
+                            ?: context.packageManager.getLaunchIntentForPackage("com.whatsapp.w4b")
+                        if (launchIntent != null) {
+                            context.startActivity(launchIntent)
+                        } else {
+                            onNotice("WhatsApp resmi belum ditemukan di perangkat ini. Instal atau perbarui WhatsApp dari Play Store, lalu coba lagi.")
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Icon(Icons.Default.OpenInNew, null); Spacer(Modifier.width(8.dp)); Text("Buka WhatsApp resmi")
                 }
             }
         }
-        Row(Modifier.fillMaxWidth().padding(vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-            HorizontalDivider(Modifier.weight(1f), color = Line); Text("  OR  ", color = Secondary, fontSize = 11.sp); HorizontalDivider(Modifier.weight(1f), color = Line)
-        }
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+        Spacer(Modifier.height(18.dp))
+        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
             Column(Modifier.padding(18.dp)) {
-                Text("Link with phone number", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                Text("Enter the linking code provided by the official WhatsApp flow.", color = Secondary, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp, bottom = 12.dp))
-                OutlinedTextField(value = code, onValueChange = { code = it.filter { c -> c.isLetterOrDigit() || c == '-' }.take(12) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Linking code") }, placeholder = { Text("Enter code") })
+                Text("Langkah penautan", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(12.dp))
-                Button(onClick = { onNotice("Kolom kode ini masih berupa pratinjau. Kode tidak dikirim atau diverifikasi. Untuk keamanan akun, selesaikan penautan di aplikasi WhatsApp resmi.") }, enabled = code.isNotBlank(), modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) { Text("Continue") }
+                Text("1. Buka WhatsApp resmi di ponsel ini.", color = Ink, fontSize = 13.sp)
+                Spacer(Modifier.height(8.dp))
+                Text("2. Masuk ke Setelan lalu pilih Perangkat tertaut.", color = Ink, fontSize = 13.sp)
+                Spacer(Modifier.height(8.dp))
+                Text("3. Ikuti proses resmi WhatsApp pada perangkat yang ingin ditautkan.", color = Ink, fontSize = 13.sp)
             }
         }
         Spacer(Modifier.height(14.dp))
-        Text("Demo interface only. This app does not read QR codes, verify linking codes, or connect WhatsApp accounts.", color = Secondary, fontSize = 11.sp)
+        Text("Aplikasi ini tidak meminta OTP/PIN, tidak membaca QR, dan tidak mengambil sesi WhatsApp. Tombol di atas hanya membuka aplikasi resmi.", color = Secondary, fontSize = 11.sp, lineHeight = 16.sp)
     }
 }
 
