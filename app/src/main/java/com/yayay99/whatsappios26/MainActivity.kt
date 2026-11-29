@@ -110,10 +110,10 @@ private fun WhatsAppStyleApp() {
                             Icon(Icons.Default.ChatBubbleOutline, null, tint = Accent, modifier = Modifier.size(42.dp))
                         }
                         Spacer(Modifier.height(18.dp))
-                        Text("Belum ada chat", color = Ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                        Text(if (search.isBlank()) "Belum ada chat" else "Tidak ada hasil", color = Ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            "Daftar chat masih kosong. Chat hanya akan ditampilkan jika akun benar-benar terhubung dan data chat tersedia.",
+                            if (search.isBlank()) "Daftar chat masih kosong. Chat hanya akan ditampilkan jika akun benar-benar terhubung dan data chat tersedia." else "Tidak ada chat yang cocok dengan pencarian ini.",
                             color = Secondary, fontSize = 13.sp, lineHeight = 19.sp,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center
                         )
@@ -145,12 +145,14 @@ private fun WhatsAppStyleApp() {
 
 @Composable
 private fun Header(title: String, leading: String? = null, trailingIcon: androidx.compose.ui.graphics.vector.ImageVector? = null, onLeading: () -> Unit = {}, onTrailing: () -> Unit = {}) {
-    Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 20.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (leading != null) Text(leading, color = Accent, fontSize = 16.sp, modifier = Modifier.clickable { onLeading() })
-        Spacer(Modifier.weight(1f))
-        Text(title, color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.weight(1f))
-        if (trailingIcon != null) Icon(trailingIcon, null, tint = Accent, modifier = Modifier.size(22.dp).clickable { onTrailing() })
+    Column(Modifier.fillMaxWidth().padding(start = 18.dp, end = 20.dp, top = 8.dp, bottom = 10.dp)) {
+        Row(Modifier.fillMaxWidth().height(30.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (leading != null) Text(leading, color = Accent, fontSize = 16.sp, modifier = Modifier.clickable { onLeading() })
+            Spacer(Modifier.weight(1f))
+            if (trailingIcon != null) Icon(trailingIcon, null, tint = Accent, modifier = Modifier.size(23.dp).clickable { onTrailing() })
+        }
+        Spacer(Modifier.height(3.dp))
+        Text(title, color = Ink, fontSize = 34.sp, lineHeight = 39.sp, fontWeight = FontWeight.Bold)
     }
 }
 
