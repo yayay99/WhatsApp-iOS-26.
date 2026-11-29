@@ -175,17 +175,36 @@ private fun Avatar(initial: String, tint: Color, size: Int) {
 
 @Composable
 private fun UpdatesPage() {
-    Column(Modifier.fillMaxSize()) {
-        Text("Updates", color = Ink, fontSize = 27.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp))
-        Text("Status", color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 20.dp))
-        Row(Modifier.fillMaxWidth().clickable { }.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(58.dp).clip(CircleShape).background(Color(0xFFE2E5E8)), contentAlignment = Alignment.Center) { Icon(Icons.Default.Add, null, tint = Accent, modifier = Modifier.size(28.dp)) }
+    Column(Modifier.fillMaxSize().background(Canvas)) {
+        Text("Updates", color = Ink, fontSize = 34.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp))
+        Text("Status", color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 20.dp))
+        Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 15.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(62.dp).clip(CircleShape).background(Color(0xFFE3F4EA)), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(54.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.Add, null, tint = Accent, modifier = Modifier.size(30.dp))
+                }
+            }
             Spacer(Modifier.width(13.dp))
-            Column { Text("My status", color = Ink, fontWeight = FontWeight.SemiBold); Text("Tap to add status", color = Secondary, fontSize = 13.sp) }
+            Column(Modifier.weight(1f)) {
+                Text("My status", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                Text("Tap to add status", color = Secondary, fontSize = 13.sp)
+            }
+            Text("Share", color = Accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         }
         HorizontalDivider(color = Line)
-        Text("Channels", color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(20.dp))
-        Text("Follow channels to get updates from people and organizations you care about.", color = Secondary, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 20.dp))
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Channels", color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.weight(1f))
+            Text("Explore", color = Accent, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        }
+        Text("Get updates from people and organizations you care about.", color = Secondary, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 20.dp))
+        Spacer(Modifier.height(22.dp))
+        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).clip(RoundedCornerShape(18.dp)).background(Color.White).padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(Icons.Default.Campaign, null, tint = Accent, modifier = Modifier.size(36.dp))
+            Spacer(Modifier.height(9.dp))
+            Text("Discover channels", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text("Channel updates will appear here when connected through WhatsApp.", color = Secondary, fontSize = 12.sp, lineHeight = 17.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 5.dp))
+        }
     }
 }
 
